@@ -1,0 +1,12 @@
+{
+  "devDependencies": {
+    "tailwindcss": "^3.4.12"
+  },
+  "dependencies": {
+    "alpinejs": "^3.14.9",
+    "htmx.org": "^1.9.12"
+  },
+  "scripts": {
+    "copy-libs": "mkdir -p static/js && cp node_modules/htmx.org/dist/htmx.min.js static/js/ && cp node_modules/alpinejs/dist/cdn.min.js static/js/alpine.min.js"
+  }
+}

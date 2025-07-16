@@ -9,11 +9,14 @@
 # .sqlite3 databases will only exist for development purposes, they should never make it into a container image
 *.sqlite3
 
-# Just exclude the entire database directory
-database/
-
 # git history isn't needed in the container and may bloat the image.
 .git
+
+# Don't include generated Tailwind CSS since this will be generated on build
+static/tailwind.css
+
+# Don't commit node modules
+node_modules
 
 # Created by https://www.toptal.com/developers/gitignore/api/python
 # Edit at https://www.toptal.com/developers/gitignore?templates=python
