@@ -14,14 +14,20 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path("blog/", include("blog.urls"))
 """
 
+from debug_toolbar.toolbar import debug_toolbar_urls
 from django.contrib import admin
 from django.urls import path
-from django.views.generic import TemplateView
 
+from accounts.views import HomeView
 from demo.views import demo_home
+from project import settings
 
 urlpatterns = [
-    path("", TemplateView.as_view(template_name="home.html"), name="home"),
+    path("", HomeView.as_view(), name="home"),
     path("demo/", demo_home, name="demo-home"),
     path("admin/", admin.site.urls),
+
 ]
+
+if settings.DEBUG:
+    urlpatterns += debug_toolbar_urls()

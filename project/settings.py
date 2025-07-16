@@ -12,6 +12,7 @@ import os
 import tomllib
 from pathlib import Path
 
+from django.core.handlers.wsgi import WSGIRequest
 from dotenv import load_dotenv
 
 # This automatically loads a .env file as environment variables
@@ -34,8 +35,15 @@ else:
     SECRET_KEY = os.getenv("SECRET_KEY")
 
 
+def show_djdt(request):
+    if not DEBUG:
+        return False
+    if isinstance(request, WSGIRequest) and "PYTEST_VERSION" in request.environ.keys():
+        return False
+    return True
+
 DEBUG_TOOLBAR_CONFIG = {
-    "SHOW_TOOLBAR_CALLBACK": DEBUG,
+    "SHOW_TOOLBAR_CALLBACK": show_djdt,
 }
 
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")

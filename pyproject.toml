@@ -26,6 +26,8 @@ dev = [
     "pytest-env",
     "python-semantic-release",
     "ruff",
+    "playwright",
+    "pytest-playwright",
 ]
 
 [tool.uv]
