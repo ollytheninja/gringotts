@@ -106,7 +106,7 @@ WSGI_APPLICATION = "project.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases
 
-SQLITE_PATH = os.getenv("SQLITE_PATH", BASE_DIR / "data" / "db.sqlite3")
+SQLITE_PATH = os.getenv("SQLITE_PATH", BASE_DIR / "db.sqlite3")
 
 DATABASES = {
     "default": {
