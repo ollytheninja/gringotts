@@ -8,66 +8,38 @@ on:
 permissions:
   pull-requests: write
   contents: write
-  
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      max-parallel: 4
-      matrix:
-        python-version: ["3.9"]
+    timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v3
-      with:
-        ref: ${{ github.head_ref }}
-      
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
-      with:
-        python-version: ${{ matrix.python-version }}
-        cache: 'pip'
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - name: Install Dependencies
-      run: |
-        cd src
-        python -m pip install --upgrade pip pip-tools
-        pip install -r requirements.txt
-        
+    - name: Set up uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
     - name: Update Dependencies
-      run: |
-        cd src
-        pip-compile --upgrade --resolver=backtracking
+      run: uv lock --upgrade
 
-    - name: Commit and push
+    - name: Commit, push and open PR
       env:
-        CI_COMMIT_MESSAGE: Update Dependencies
-        CI_COMMIT_AUTHOR: Dependency updater
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        git config --global user.name "${{ env.CI_COMMIT_AUTHOR }}"
-        git config --global user.email "ollytheninja@users.noreply.github.com"
-        
-        if [[ -z $(git status -s) ]]
-        then
+        if git diff --quiet; then
           echo "Nothing to commit"
-        else
-          git checkout -B pip-deps
-          git commit -a -m "${{ env.CI_COMMIT_MESSAGE }}"
-          git push -f -u origin pip-deps
+          exit 0
         fi
 
-    - uses: stefanzweifel/git-auto-commit-action@v4
-      with:
-        commit_message: Auto dependency update
-        branch: pip-deps
-        create_branch: true
+        git config user.name "Dependency updater"
+        git config user.email "ollytheninja@users.noreply.github.com"
+        git checkout -B pip-deps
+        git commit -a -m "Update Dependencies"
+        git push -f -u origin pip-deps
 
-    - name: Create PR
-      uses: devops-infra/action-pull-request@v0.5.5
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        source_branch: pip-deps
-        target_branch: main
-        title: Update python dependencies
-        body: "**Automated dependency update**"
-        reviewer: ollytheninja
-        assignee: ollytheninja
+        if [ "$(gh pr list --head pip-deps --base main --state open --json number --jq length)" = "0" ]; then
+          gh pr create --head pip-deps --base main \
+            --title "Update python dependencies" \
+            --body "**Automated dependency update**" \
+            --reviewer ollytheninja --assignee ollytheninja
+        fi

@@ -1,0 +1,10 @@
+exec: "/app/scripts/entrypoint_inner.sh"
+dbs:
+  - path: "/database/db.sqlite3"
+    meta-path: "/var/lib/litefs"
+    replica:
+      type: s3
+      bucket: "$LITESTREAM_S3_BUCKET"
+      endpoint: "$LITESTREAM_S3_ENDPOINT"
+      path: db
+      region: auto
