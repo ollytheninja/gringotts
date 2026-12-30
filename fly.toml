@@ -33,6 +33,8 @@ processes = ['app']
   method = "GET"
   timeout = "5s"
   path = "/"
+  # Checks hit the machine's IP, which Django rejects unless Host is in ALLOWED_HOSTS
+  headers = { Host = "gringotts.fly.dev" }
 
 [[vm]]
 memory = '512mb'

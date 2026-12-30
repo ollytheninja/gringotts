@@ -52,7 +52,7 @@ This requires you to run a watcher while developing or your CSS may not update.
 1. Install [nodejs](https://nodejs.org/en/download)
 2. Install Yarn with `npm install yarn`
 3. Install dependencies with `yarn install`.
-4. Start the watcher `tailwindcss -o ./static/tailwind.css  --watch`
+4. Start the watcher `yarn run tailwindcss -i ./tailwind.input.css -o ./static/tailwind.css --watch`
 
 ### Upgrading
 

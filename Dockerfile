@@ -1,4 +1,4 @@
-FROM python:3.13-alpine AS base
+FROM python:3.14-alpine AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -8,7 +8,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 RUN mkdir /app
 WORKDIR /app
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 
 #RUN apk update && \
 #    apk --update add  \
@@ -33,20 +33,21 @@ RUN --mount=type=bind,source=uv.lock,target=uv.lock \
 
 
 # Build Tailwind CSS
-FROM node:latest AS tailwind
+FROM node:26-alpine AS tailwind
 
 WORKDIR /app
 
 COPY package.json .
 COPY yarn.lock .
 
-RUN yarn install
+# Node images no longer bundle Yarn
+RUN npm install --global yarn@1.22.22 && yarn install --frozen-lockfile
 
 COPY templates templates
 COPY */templates/* templates
-COPY tailwind.config.js .
+COPY tailwind.config.js tailwind.input.css ./
 
-RUN yarn run tailwind build -o tailwind.css
+RUN yarn run tailwindcss -i tailwind.input.css -o tailwind.css
 
 FROM base AS dev
 
@@ -68,7 +69,7 @@ CMD ["/app/scripts/entrypoint.sh"]
 
 FROM runner AS litestream
 
-COPY --from=litestream/litestream:0.3.13 /usr/local/bin/litestream /usr/local/bin/litestream
+COPY --from=litestream/litestream:0.5.21 /usr/local/bin/litestream /usr/local/bin/litestream
 COPY litestream.yml /etc/litestream.yml
 ENV SQLITE_PATH=/database/db.sqlite3
 CMD ["/app/scripts/entrypoint_litestream.sh"]
